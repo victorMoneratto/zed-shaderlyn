@@ -1,0 +1,55 @@
+id = "shaderlyn"
+name = "Shaderlyn"
+description = "ShaderLab, HLSL, GLSL, Godot, Slang, and WGSL diagnostics, hover, completion, and go-to-definition via shaderlyn-lsp."
+version = "0.1.0"
+schema_version = 1
+authors = [
+    "Victor Moneratto <victor.moneratto@gmail.com>",
+]
+repository = "https://github.com/victorMoneratto/zed-shaderlyn"
+
+[language_servers.shaderlyn]
+name = "Shaderlyn"
+languages = [
+    "ShaderLab",
+    "HLSL",
+    "HLSL Include",
+    "GLSL",
+    "Godot Shader",
+    "Slang",
+    "WGSL",
+]
+
+[language_servers.shaderlyn.language_ids]
+"ShaderLab" = "shaderlab"
+"HLSL" = "hlsl"
+"HLSL Include" = "hlsl"
+"GLSL" = "glsl"
+"Godot Shader" = "gdshader"
+"Slang" = "slang"
+"WGSL" = "wgsl"
+
+# Shaderlyn release archives; GitHub asset downloads redirect to
+# release-assets.githubusercontent.com.
+[[capabilities]]
+kind = "download_file"
+host = "github.com"
+path = ["OmojiP", "shaderlyn", "releases", "**"]
+
+[[capabilities]]
+kind = "download_file"
+host = "github.com"
+path = ["victorMoneratto", "shaderlyn", "releases", "**"]
+
+[[capabilities]]
+kind = "download_file"
+host = "release-assets.githubusercontent.com"
+path = ["**"]
+
+[grammars.shaderlab]
+repository = "https://github.com/msagca/tree-sitter-shaderlab"
+commit = "5cc8d90f3070c0910a3c548b29612669b67270e0"
+
+[grammars.hlsl]
+repository = "https://github.com/tree-sitter-grammars/tree-sitter-hlsl"
+commit = "5d788a46727c8199a7c63a3c849092e0364375b6"

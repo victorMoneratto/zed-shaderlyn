@@ -1,0 +1,12 @@
+#
+# zed-shaderlyn
+#
+
+*.wasm
+/grammars
+
+#
+# Rust
+#
+
+/target

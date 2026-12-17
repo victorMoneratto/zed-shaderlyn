@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip2
+          components: rustfmt, clippy
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run unit tests
+        run: cargo test --locked
+
+      - name: Run clippy (wasm32-wasip2)
+        run: cargo clippy --locked --target wasm32-wasip2 -- -D warnings
+
+      - name: Build WASM extension
+        run: cargo build --locked --release --target wasm32-wasip2
+
+      - name: Validate manifests
+        run: |
+          python3 - <<'EOF'
+          import pathlib, tomllib
+
+          root = pathlib.Path(".")
+          ext = tomllib.loads((root / "extension.toml").read_text(encoding="utf-8"))
+          assert ext["id"] == "shaderlyn"
+          assert ext["schema_version"] == 1
+          assert "shaderlyn" in ext["language_servers"]
+          assert "shaderlab" in ext["grammars"] and "commit" in ext["grammars"]["shaderlab"]
+          assert "hlsl" in ext["grammars"] and "commit" in ext["grammars"]["hlsl"]
+
+          lang_dirs = sorted((root / "languages").iterdir())
+          assert len(lang_dirs) == 2
+          for lang_dir in lang_dirs:
+              cfg = tomllib.loads((lang_dir / "config.toml").read_text(encoding="utf-8"))
+              assert cfg["grammar"] in ext["grammars"], f"Unknown grammar {cfg['grammar']}"
+              assert cfg["name"] in ext["language_servers"]["shaderlyn"]["languages"]
+          print("Manifest validation passed.")
+          EOF
